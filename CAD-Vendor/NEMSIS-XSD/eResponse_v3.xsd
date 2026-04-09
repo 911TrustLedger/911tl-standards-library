@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  NEMSIS v3.5.1 eResponse Schema
+  Source: NEMSIS Data Dictionary v3.5.1 and API documentation
+  https://nemsis.org/media/nemsis_v3/release-3.5.1/DataDictionary/APIs/EMSDataSetAPI/eResponse_v3_xsd.html
+
+  911TL MAPPING NOTES:
+  - eResponse.03 (Incident Number) is the explicit CAD linkage field
+  - eResponse.05 (Type of Service) is a key classification element
+  - This section bridges CAD dispatch data to NEMSIS clinical data
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="http://www.nemsis.org"
+           targetNamespace="http://www.nemsis.org"
+           elementFormDefault="qualified">
+
+  <xs:element name="eResponse">
+    <xs:complexType>
+      <xs:sequence>
+
+        <!-- Agency Identification -->
+        <xs:element name="eResponse.AgencyGroup">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="eResponse.01">
+                <!-- EMS Agency Number -->
+                <xs:annotation>
+                  <xs:documentation>
+                    The state-assigned EMS agency number.
+                    National: Yes | Mandatory
+                    911TL CANONICAL: agency.ems_agency_number
+                  </xs:documentation>
+                </xs:annotation>
+              </xs:element>
+              <xs:element name="eResponse.02" minOccurs="0">
+                <!-- EMS Agency Name -->
+                <xs:annotation>
+                  <xs:documentation>
+                    National: No | Recommended
+                    911TL CANONICAL: agency.name
+                  </xs:documentation>
+                </xs:annotation>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- *** CAD LINKAGE FIELD *** -->
+        <xs:element name="eResponse.03" minOccurs="0">
+          <!-- Incident Number -->
+          <xs:annotation>
+            <xs:documentation>
+              THE KEY FIELD: The incident number assigned by the 911 CAD dispatch system.
+              
+              This number links the NEMSIS PCR back to the CAD incident record.
+              It can be used to associate multiple EMS responses, dispatch information,
+              and other information to the same EMS incident/event.
+              
+              National: No | Recommended
+              
+              NENA EIDO EQUIVALENT: IncidentTrackingIdentifier (global) or local agency ID
+              CAD EQUIVALENT: Incident/event number in CAD system
+              911TL CANONICAL: incident.cad_incident_number
+              
+              THIS IS THE JOIN KEY for 911TL normalization:
+              CAD record ←→ NEMSIS PCR ←→ FHIR Encounter
+            </xs:documentation>
+          </xs:annotation>
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:maxLength value="50"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+
+        <xs:element name="eResponse.04" minOccurs="0">
+          <!-- EMS Response Number (internal unit response ID) -->
+          <xs:annotation>
+            <xs:documentation>
+              Internal EMS response number unique for each vehicle's response to an incident.
+              Different from eResponse.03 — this is EMS-internal, not CAD-assigned.
+              National: No | Recommended
+              911TL CANONICAL: resource.ems_response_number
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <!-- Service Type -->
+        <xs:element name="eResponse.ServiceGroup">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="eResponse.05">
+                <!-- Type of Service Requested -->
+                <xs:annotation>
+                  <xs:documentation>
+                    The type/category of service requested for this EMS response.
+                    National: Yes | Required
+                    
+                    Values (v3.5.0 relabeled):
+                    - Emergency Response (911) — formerly "911 Response (Scene)"
+                    - Emergency Response (Intercept) — formerly "Intercept"
+                    - Emergency Response (Mutual Aid) — formerly "Mutual Aid"
+                    - Hospital-to-Hospital Transfer — formerly "Interfacility Transport"
+                    - Emergency Response (Specialty Team)
+                    - Medical Transport
+                    - Community Paramedicine
+                    - Non-Emergency Medical Transport
+                    - Standby
+                    - Public Assistance
+                    - Other
+                    
+                    911TL CANONICAL: incident.service_type
+                    FHIR MAP: ServiceRequest.category or Encounter.serviceType
+                  </xs:documentation>
+                </xs:annotation>
+                <xs:simpleType>
+                  <xs:restriction base="xs:string">
+                    <xs:enumeration value="2305001"/> <!-- Emergency Response (911) -->
+                    <xs:enumeration value="2305003"/> <!-- Emergency Response (Intercept) -->
+                    <xs:enumeration value="2305005"/> <!-- Emergency Response (Mutual Aid) -->
+                    <xs:enumeration value="2305007"/> <!-- Hospital-to-Hospital Transfer -->
+                    <xs:enumeration value="2305009"/> <!-- Emergency Response (Specialty Team) -->
+                    <xs:enumeration value="2305011"/> <!-- Medical Transport -->
+                    <xs:enumeration value="2305013"/> <!-- Community Paramedicine -->
+                    <xs:enumeration value="2305015"/> <!-- Non-Emergency Medical Transport -->
+                    <xs:enumeration value="2305017"/> <!-- Standby -->
+                    <xs:enumeration value="2305019"/> <!-- Public Assistance -->
+                    <xs:enumeration value="2305021"/> <!-- Other -->
+                  </xs:restriction>
+                </xs:simpleType>
+              </xs:element>
+              <xs:element name="eResponse.06" minOccurs="0">
+                <!-- Standby Purpose (conditional on eResponse.05 = Standby) -->
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- Unit Type -->
+        <xs:element name="eResponse.07" minOccurs="0">
+          <!-- Unit Transport and Equipment Capability -->
+          <xs:annotation>
+            <xs:documentation>
+              Transport and equipment capabilities of the responding EMS unit.
+              Relabeled from "Primary Role of Unit" in v3.5.0.
+              
+              Values: ALS | BLS | Critical Care | Community Paramedicine | 
+              Air Medical Rotorcraft | Air Medical Fixed Wing | Water | Other
+              
+              911TL CANONICAL: resource.unit_capability
+              NENA EIDO EQUIVALENT: EmergencyResourceType
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <!-- Response Mode -->
+        <xs:element name="eResponse.23" minOccurs="0">
+          <!-- Response Mode to Scene -->
+          <xs:annotation>
+            <xs:documentation>
+              Emergent vs Non-Emergent response mode.
+              Values: Emergent (Lights and Siren) | Non-Emergent | etc.
+              911TL CANONICAL: resource.response_mode
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eResponse.24" minOccurs="0" maxOccurs="unbounded">
+          <!-- Additional Response Mode Descriptors -->
+        </xs:element>
+
+        <!-- Delays -->
+        <xs:element name="eResponse.08" minOccurs="0" maxOccurs="unbounded">
+          <!-- Type of Dispatch Delay -->
+          <xs:annotation>
+            <xs:documentation>
+              Any delays between PSAP call (eTimes.01) and unit notification (eTimes.03).
+              Values: None/No Delay | Mechanical | Crew Delay | Distance | Directions/Map |
+              Adverse Weather | Adverse Road Conditions | Communication Failure | etc.
+              911TL CANONICAL: incident.dispatch_delay_type
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eResponse.09" minOccurs="0" maxOccurs="unbounded">
+          <!-- Type of Response Delay -->
+          <xs:annotation>
+            <xs:documentation>
+              Any delays between unit notification (eTimes.03) and scene arrival (eTimes.06).
+              911TL CANONICAL: incident.response_delay_type
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eResponse.10" minOccurs="0" maxOccurs="unbounded">
+          <!-- Type of Scene Delay -->
+          <xs:annotation>
+            <xs:documentation>
+              Any delays at scene (between eTimes.06 and eTimes.09).
+              Values: None/No Delay | Crowd | Distance | Directions | Staging |
+              HazMat | Patient Access | etc.
+              911TL CANONICAL: incident.scene_delay_type
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <!-- Vehicle Info -->
+        <xs:element name="eResponse.13" minOccurs="0">
+          <!-- EMS Vehicle (Unit) Number -->
+          <xs:annotation>
+            <xs:documentation>
+              The unique physical vehicle/unit number.
+              P25 EQUIVALENT: Radio ID / Unit ID
+              911TL CANONICAL: resource.unit_id
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

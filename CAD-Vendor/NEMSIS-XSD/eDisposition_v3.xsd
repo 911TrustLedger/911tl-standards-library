@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  NEMSIS v3.5.1 eDisposition Schema
+  Source: NEMSIS Data Dictionary v3.5.1 and API documentation
+  https://nemsis.org/media/nemsis_v3/release-3.5.1/DataDictionary/APIs/EMSDataSetAPI/eDisposition_v3_xsd.html
+  
+  NOTE: This is a reference reconstruction from NEMSIS public documentation.
+  The canonical XSD is available at: https://nemsis.org/media/nemsis_v3/release-3.5.1/XSDs/NEMSIS_XSDs.zip
+  
+  911TL MAPPING NOTES:
+  - eDisposition is the primary target for disposition normalization
+  - v3.5.0 restructured disposition from 1 element (22 codes) into 4 structured elements
+  - These 4 elements + FHIR Encounter.disposition = the 911TL canonical disposition schema
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="http://www.nemsis.org"
+           targetNamespace="http://www.nemsis.org"
+           elementFormDefault="qualified">
+
+  <xs:include schemaLocation="commonTypes_v3.xsd"/>
+
+  <xs:element name="eDisposition">
+    <xs:complexType>
+      <xs:sequence>
+
+        <!-- Destination Information -->
+        <xs:element name="eDisposition.DestinationGroup" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="eDisposition.01" minOccurs="0">
+                <!-- Destination/Transferred To, Name -->
+                <xs:annotation><xs:documentation>The name of the destination the patient was transported to.</xs:documentation></xs:annotation>
+              </xs:element>
+              <xs:element name="eDisposition.02" minOccurs="0">
+                <!-- Destination/Transferred To, Code -->
+              </xs:element>
+              <xs:element name="eDisposition.03" minOccurs="0">
+                <!-- Destination Street Address -->
+              </xs:element>
+              <xs:element name="eDisposition.04" minOccurs="0">
+                <!-- Destination City -->
+              </xs:element>
+              <xs:element name="eDisposition.05" minOccurs="0">
+                <!-- Destination State -->
+              </xs:element>
+              <xs:element name="eDisposition.06" minOccurs="0">
+                <!-- Destination ZIP Code -->
+              </xs:element>
+              <xs:element name="eDisposition.07" minOccurs="0">
+                <!-- Destination Country -->
+              </xs:element>
+              <xs:element name="eDisposition.08" minOccurs="0">
+                <!-- Destination GPS Location -->
+              </xs:element>
+              <xs:element name="eDisposition.09" minOccurs="0">
+                <!-- Destination US National Grid Coordinates -->
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+
+        <!-- Destination Type -->
+        <xs:element name="eDisposition.21" minOccurs="0">
+          <!-- Type of Destination -->
+          <xs:annotation>
+            <xs:documentation>
+              The type of destination the patient was delivered to.
+              Values: Hospital-Emergency Department | Hospital-Non-Emergency Department Bed |
+              Freestanding Emergency Department | Urgent Care | Law Enforcement |
+              Mental Health Facility | Morgue/Mortuary | Other | Other EMS Responder (Type) |
+              Other Health Care Facility | Physician Office/Clinic | Residence | 
+              Scene/No Transport | Skilled Nursing Facility
+              
+              911TL MAP TO: disposition.transport_destination_type
+            </xs:documentation>
+          </xs:annotation>
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="4221001"/> <!-- Hospital-Emergency Department -->
+              <xs:enumeration value="4221003"/> <!-- Hospital-Non-Emergency Department Bed -->
+              <xs:enumeration value="4221005"/> <!-- Freestanding Emergency Department -->
+              <xs:enumeration value="4221007"/> <!-- Urgent Care -->
+              <xs:enumeration value="4221009"/> <!-- Law Enforcement -->
+              <xs:enumeration value="4221011"/> <!-- Mental Health Facility -->
+              <xs:enumeration value="4221013"/> <!-- Morgue/Mortuary -->
+              <xs:enumeration value="4221015"/> <!-- Other -->
+              <xs:enumeration value="4221017"/> <!-- Other EMS Responder (Type) -->
+              <xs:enumeration value="4221019"/> <!-- Other Health Care Facility -->
+              <xs:enumeration value="4221021"/> <!-- Physician Office/Clinic -->
+              <xs:enumeration value="4221023"/> <!-- Residence -->
+              <xs:enumeration value="4221025"/> <!-- Scene/No Transport -->
+              <xs:enumeration value="4221027"/> <!-- Skilled Nursing Facility -->
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+
+        <!-- Transport Method -->
+        <xs:element name="eDisposition.16" minOccurs="0">
+          <!-- EMS Transport Method -->
+          <xs:annotation>
+            <xs:documentation>
+              The transport method used.
+              Values: Ground | Air Rotorcraft | Air Fixed Wing | Water | Other
+              911TL MAP TO: disposition.transport_method
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eDisposition.17" minOccurs="0">
+          <!-- Transport Mode from Scene -->
+          <xs:annotation>
+            <xs:documentation>
+              Emergent or Non-Emergent transport mode.
+              Values: Emergent (Lights and Siren) | Non-Emergent | Initial Emergent, Converted to Non-Emergent
+              911TL MAP TO: disposition.transport_mode
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eDisposition.18" minOccurs="0" maxOccurs="unbounded">
+          <!-- Additional Transport Mode Descriptors -->
+          <xs:annotation>
+            <xs:documentation>Lights/sirens usage descriptors during transport.</xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <!-- ============================================================
+             CORE DISPOSITION ELEMENTS (v3.5.0 restructured)
+             Previously a single eDisposition.12 with 22 codes
+             Now 4 structured elements — THIS IS THE NORMALIZATION TARGET
+             ============================================================ -->
+
+        <xs:element name="eDisposition.27" minOccurs="0">
+          <!-- Unit Disposition — DID THE UNIT MAKE PATIENT CONTACT? -->
+          <xs:annotation>
+            <xs:documentation>
+              NEMSIS v3.5.0 element. Replaces part of deprecated eDisposition.12.
+              Documents what the unit did at the scene.
+              
+              Values:
+              - Patient Contact Made
+              - No Patient Contact
+              - Cancelled (Prior to Arrival at Scene)
+              - Cancelled on Scene
+              
+              911TL MAP TO: disposition.unit_disposition
+              FHIR MAP TO: Encounter.status
+              CAD EQUIVALENTS: GOA, CLEAR, CANCEL, UTL, NOPATIENT, etc.
+            </xs:documentation>
+          </xs:annotation>
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="4227001"/> <!-- Patient Contact Made -->
+              <xs:enumeration value="4227003"/> <!-- No Patient Contact -->
+              <xs:enumeration value="4227005"/> <!-- Cancelled Prior to Arrival at Scene -->
+              <xs:enumeration value="4227007"/> <!-- Cancelled on Scene -->
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+
+        <xs:element name="eDisposition.28" minOccurs="0">
+          <!-- Patient Evaluation/Care — WHAT CARE WAS PROVIDED? -->
+          <xs:annotation>
+            <xs:documentation>
+              NEMSIS v3.5.0 element. Replaces part of deprecated eDisposition.12.
+              Documents the level of patient evaluation and care provided.
+              
+              Values:
+              - Patient Evaluated and Care Provided
+              - Patient Evaluated, No Care Required
+              - Patient Evaluated and Refused Care
+              - Patient Refused Evaluation/Care
+              - Initiated Primary Care and Transferred to Another EMS Crew
+              - Assumed Primary Care from Another EMS Crew
+              - Provided Care Supporting Primary EMS Crew
+              
+              911TL MAP TO: disposition.patient_care
+              FHIR MAP TO: Encounter.reasonCode + Encounter.disposition
+            </xs:documentation>
+          </xs:annotation>
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="4228001"/> <!-- Patient Evaluated and Care Provided -->
+              <xs:enumeration value="4228003"/> <!-- Patient Evaluated, No Care Required -->
+              <xs:enumeration value="4228005"/> <!-- Patient Evaluated and Refused Care -->
+              <xs:enumeration value="4228007"/> <!-- Patient Refused Evaluation/Care -->
+              <xs:enumeration value="4228009"/> <!-- Initiated Primary Care and Transferred to Another EMS Crew -->
+              <xs:enumeration value="4228011"/> <!-- Assumed Primary Care from Another EMS Crew -->
+              <xs:enumeration value="4228013"/> <!-- Provided Care Supporting Primary EMS Crew -->
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+
+        <xs:element name="eDisposition.29" minOccurs="0">
+          <!-- Crew Disposition — WHAT DID THE CREW DO AFTER? -->
+          <xs:annotation>
+            <xs:documentation>
+              NEMSIS v3.5.0 element.
+              Values:
+              - Initiated and Continued Primary Care (Transport by This EMS Unit, This Crew Only)
+              - Initiated Primary Care and Transferred to Another EMS Crew
+              - Assumed Primary Care from Another Crew
+              - Provided Care Supporting Primary EMS Crew
+              
+              911TL MAP TO: disposition.crew_disposition
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eDisposition.30" minOccurs="0">
+          <!-- Transport Disposition — HOW WAS THE PATIENT TRANSPORTED? -->
+          <xs:annotation>
+            <xs:documentation>
+              NEMSIS v3.5.0 element. Replaces part of deprecated eDisposition.12.
+              
+              Values:
+              - Transport by This EMS Unit (This Crew Only)
+              - Transport by This EMS Unit, with a Member of Another Crew
+              - Transport by Another EMS Unit
+              - Transport by Non-EMS (Law Enforcement, Private Vehicle, etc.)
+              - Non-Patient Transport (Crew/Organs/Specimens/Equipment)
+              - No Transport
+              
+              911TL MAP TO: disposition.transport_disposition
+              FHIR MAP TO: Encounter.hospitalization.admitSource / dischargeDisposition
+            </xs:documentation>
+          </xs:annotation>
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="4230001"/> <!-- Transport by This EMS Unit (This Crew Only) -->
+              <xs:enumeration value="4230003"/> <!-- Transport by This EMS Unit, with a Member of Another Crew -->
+              <xs:enumeration value="4230005"/> <!-- Transport by Another EMS Unit -->
+              <xs:enumeration value="4230007"/> <!-- Transport by Non-EMS -->
+              <xs:enumeration value="4230009"/> <!-- Non-Patient Transport -->
+              <xs:enumeration value="4230011"/> <!-- No Transport -->
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+
+        <xs:element name="eDisposition.31" minOccurs="0" maxOccurs="unbounded">
+          <!-- Reason for Refusal/Release -->
+          <xs:annotation>
+            <xs:documentation>
+              The reason the patient refused care or was released without transport.
+              Values: AMA (Against Medical Advice) | Competent to Refuse | 
+              Patient/Guardian Refused | DNR | etc.
+              
+              911TL MAP TO: disposition.refusal_reason
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <!-- Patient Acuity -->
+        <xs:element name="eDisposition.19" minOccurs="0">
+          <!-- Final Patient Acuity -->
+          <xs:annotation>
+            <xs:documentation>
+              Patient acuity after EMS care.
+              Values: Critical | Emergent | Lower Acuity | Non-Acute/Routine | Dead without Resuscitation Attempted | Dead with Unsuccessful Resuscitation
+              911TL MAP TO: disposition.patient_acuity
+              FHIR MAP TO: Encounter.priority
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <!-- Destination Capability -->
+        <xs:element name="eDisposition.20" minOccurs="0">
+          <!-- Destination Team Pre-Activation -->
+        </xs:element>
+
+        <xs:element name="eDisposition.22" minOccurs="0">
+          <!-- Hospital In-Patient Destination -->
+        </xs:element>
+
+        <xs:element name="eDisposition.23" minOccurs="0">
+          <!-- Hospital Capability -->
+          <xs:annotation>
+            <xs:documentation>
+              Primary hospital capability associated with patient condition.
+              Values: Trauma Center | Burn Center | STEMI Center | Stroke Center | 
+              Pediatric Center | Hyperbaric Chamber | etc.
+              911TL MAP TO: disposition.destination_capability
+              FHIR MAP TO: Encounter.serviceType
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

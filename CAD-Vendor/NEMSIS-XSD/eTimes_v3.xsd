@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  NEMSIS v3.5.1 eTimes Schema
+  Source: NEMSIS Data Dictionary v3.5.1 and API documentation
+  https://nemsis.org/media/nemsis_v3/release-3.5.1/DataDictionary/APIs/EMSDataSetAPI/eTimes_v3_xsd.html
+
+  911TL MAPPING NOTES:
+  - eTimes defines the complete incident timestamp chain
+  - This is the foundational audit trail 911TL cryptographically seals
+  - eTimes.01 (PSAP call) is the common anchor point linking NENA i3 to NEMSIS
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="http://www.nemsis.org"
+           targetNamespace="http://www.nemsis.org"
+           elementFormDefault="qualified">
+
+  <xs:include schemaLocation="commonTypes_v3.xsd"/>
+
+  <xs:element name="eTimes">
+    <xs:complexType>
+      <xs:sequence>
+
+        <xs:element name="eTimes.01" minOccurs="0">
+          <!-- PSAP Call Date/Time -->
+          <xs:annotation>
+            <xs:documentation>
+              The date/time the call was received at the PSAP (Public Safety Answering Point).
+              This is the T=0 anchor for the entire incident timeline.
+              
+              Format: xs:dateTime (ISO 8601)
+              National: Yes | Required
+              
+              NENA i3 EQUIVALENT: LogEvent timestamp on call receipt
+              911TL CANONICAL: timeline.psap_call_received
+              FHIR MAP: Encounter.period.start
+              
+              THIS IS THE KEY LINKAGE POINT between NENA i3 and NEMSIS.
+            </xs:documentation>
+          </xs:annotation>
+          <xs:simpleType>
+            <xs:restriction base="xs:dateTime"/>
+          </xs:simpleType>
+        </xs:element>
+
+        <xs:element name="eTimes.02" minOccurs="0">
+          <!-- Dispatch Notified Date/Time -->
+          <xs:annotation>
+            <xs:documentation>
+              The date/time dispatch was notified by the PSAP.
+              911TL CANONICAL: timeline.dispatch_notified
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eTimes.03" minOccurs="0">
+          <!-- Unit Notified by Dispatch Date/Time -->
+          <xs:annotation>
+            <xs:documentation>
+              The date/time the EMS unit was notified by dispatch.
+              A dispatch delay is any time between eTimes.01 and eTimes.03.
+              
+              National: Yes | Required
+              911TL CANONICAL: timeline.unit_dispatched
+              NENA EIDO EQUIVALENT: DispatchData timestamp
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eTimes.04" minOccurs="0">
+          <!-- Dispatch Acknowledged Date/Time -->
+          <xs:annotation>
+            <xs:documentation>
+              The date/time the dispatch was acknowledged by the crew.
+              911TL CANONICAL: timeline.dispatch_acknowledged
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eTimes.05" minOccurs="0">
+          <!-- Unit En Route Date/Time -->
+          <xs:annotation>
+            <xs:documentation>
+              The date/time the unit began responding (went en route).
+              911TL CANONICAL: timeline.unit_enroute
+              NENA EIDO EQUIVALENT: EmergencyResourceData en route timestamp
+              P25 EQUIVALENT: Unit status change to "En Route" / 10-76
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eTimes.06" minOccurs="0">
+          <!-- Unit Arrived on Scene Date/Time -->
+          <xs:annotation>
+            <xs:documentation>
+              The date/time the unit arrived on scene.
+              A response delay is any time between eTimes.03 and eTimes.06.
+              
+              National: Yes | Required
+              911TL CANONICAL: timeline.unit_on_scene
+              P25 EQUIVALENT: Unit status change to "On Scene" / 10-97
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eTimes.07" minOccurs="0">
+          <!-- Arrived at Patient Date/Time -->
+          <xs:annotation>
+            <xs:documentation>
+              The date/time the crew arrived at the patient's side.
+              Distinct from scene arrival — especially relevant for large venues,
+              multi-story buildings, or delayed access scenarios.
+              
+              National: No | Recommended
+              911TL CANONICAL: timeline.at_patient
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eTimes.08" minOccurs="0">
+          <!-- Transfer of EMS Patient Care Date/Time -->
+          <xs:annotation>
+            <xs:documentation>
+              The date/time care was transferred to another provider at scene.
+              911TL CANONICAL: timeline.transfer_on_scene
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eTimes.09" minOccurs="0">
+          <!-- Unit Left Scene Date/Time -->
+          <xs:annotation>
+            <xs:documentation>
+              The date/time the unit left the scene (with or without patient).
+              A scene delay is any time between eTimes.06 and eTimes.09.
+              
+              National: Yes | Required
+              911TL CANONICAL: timeline.unit_left_scene
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eTimes.10" minOccurs="0">
+          <!-- Arrival at Destination Landing Area Date/Time -->
+          <xs:annotation>
+            <xs:documentation>
+              For air transport: arrival at landing area near destination.
+              911TL CANONICAL: timeline.landing_area_arrival
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eTimes.11" minOccurs="0">
+          <!-- Patient Arrived at Destination Date/Time -->
+          <xs:annotation>
+            <xs:documentation>
+              The date/time the patient arrived at the destination facility.
+              A transport delay is any time between eTimes.09 and eTimes.11.
+              
+              National: Yes | Required (when patient transported)
+              911TL CANONICAL: timeline.patient_at_destination
+              FHIR MAP: Encounter.period.end (or hospitalization.admitSource)
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eTimes.12" minOccurs="0">
+          <!-- Destination Patient Transfer of Care Date/Time -->
+          <xs:annotation>
+            <xs:documentation>
+              The date/time care was formally transferred to the destination facility.
+              This is the end of EMS responsibility for the patient.
+              
+              National: Yes | Required (when patient transported)
+              911TL CANONICAL: timeline.transfer_of_care
+              FHIR MAP: Encounter.period.end
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eTimes.13" minOccurs="0">
+          <!-- Unit Back in Service Date/Time -->
+          <xs:annotation>
+            <xs:documentation>
+              The date/time the unit returned to available/in-service status.
+              A turnaround delay is any time between eTimes.11 (or eTimes.06 if no transport)
+              and eTimes.13.
+              
+              National: Yes | Required
+              911TL CANONICAL: timeline.unit_back_in_service
+              P25 EQUIVALENT: Unit status change to "Available" / 10-8
+              NENA EIDO EQUIVALENT: EmergencyResourceData clear timestamp
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eTimes.14" minOccurs="0">
+          <!-- Unit Canceled Date/Time -->
+          <xs:annotation>
+            <xs:documentation>
+              The date/time the unit was canceled if applicable.
+              911TL CANONICAL: timeline.unit_cancelled
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eTimes.15" minOccurs="0">
+          <!-- Unit Back at Home Location Date/Time -->
+          <xs:annotation>
+            <xs:documentation>
+              The date/time the unit returned to its home station.
+              911TL CANONICAL: timeline.unit_at_station
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>

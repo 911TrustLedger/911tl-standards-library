@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  NEMSIS v3.5.1 eDispatch Schema
+  The dispatch section captures what the CAD system told EMS when the call came in.
+  This is the incident type/nature of call data as dispatched.
+  
+  911TL MAPPING NOTES:
+  - eDispatch.01 = the complaint as described by the CAD dispatcher
+  - eDispatch.03 = EMD card number (standardized if EMD is used)
+  - This is distinct from eSituation which captures what EMS found on scene
+-->
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           xmlns="http://www.nemsis.org"
+           targetNamespace="http://www.nemsis.org"
+           elementFormDefault="qualified">
+
+  <xs:element name="eDispatch">
+    <xs:complexType>
+      <xs:sequence>
+
+        <xs:element name="eDispatch.01" minOccurs="0">
+          <!-- Complaint Reported by Dispatch -->
+          <xs:annotation>
+            <xs:documentation>
+              The complaint/nature-of-call as reported by dispatch to the responding unit.
+              This comes FROM the CAD system.
+              
+              National: Yes | Required
+              Type: Free text string
+              
+              Examples: "Chest Pain", "MVA with Injuries", "Difficulty Breathing",
+                        "Unconscious Person", "Structure Fire with Possible Victims"
+              
+              911TL CANONICAL: dispatch.reported_complaint
+              NENA EIDO EQUIVALENT: Incident Type (free text component)
+              CAD EQUIVALENT: Nature of Call / Call Type description
+              
+              NOTE: This is the FREE TEXT. The coded version is eDispatch.02.
+              The gap: CAD systems have thousands of proprietary Nature of Call codes.
+              NEMSIS captures free text here. 911TL must normalize these to a canonical taxonomy.
+            </xs:documentation>
+          </xs:annotation>
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:maxLength value="255"/>
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+
+        <xs:element name="eDispatch.02" minOccurs="0">
+          <!-- EMD Performed -->
+          <xs:annotation>
+            <xs:documentation>
+              Whether Emergency Medical Dispatch (EMD) protocols were performed.
+              Values: Yes | No
+              National: No | Recommended
+              
+              EMD = structured dispatch protocol (e.g., Priority Dispatch / MPDS)
+              When EMD is used, eDispatch.03 captures the card number (standardized).
+              
+              911TL CANONICAL: dispatch.emd_performed
+            </xs:documentation>
+          </xs:annotation>
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="2202001"/> <!-- Yes -->
+              <xs:enumeration value="2202003"/> <!-- No -->
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+
+        <xs:element name="eDispatch.03" minOccurs="0">
+          <!-- EMD Card Number -->
+          <xs:annotation>
+            <xs:documentation>
+              The EMD protocol card number used during dispatch.
+              Based on Priority Dispatch / MPDS system (or equivalent).
+              
+              National: No | Recommended
+              
+              This is one of the FEW standardized incident type codes in EMS dispatch.
+              MPDS cards are numbered (e.g., Card 10 = Chest Pain, Card 17 = Fall Victim).
+              
+              911TL CANONICAL: dispatch.emd_card_number
+              
+              NOTE: EMD card numbers are the closest thing to standardized incident
+              type codes in the 911/EMS space. Worth mapping to 911TL canonical type.
+            </xs:documentation>
+          </xs:annotation>
+        </xs:element>
+
+        <xs:element name="eDispatch.04" minOccurs="0">
+          <!-- Dispatch Priority (Patient Acuity) -->
+          <xs:annotation>
+            <xs:documentation>
+              The dispatch priority assigned to this EMS event.
+              
+              Values: 
+              - Echo (Immediately Life-Threatening)
+              - Delta (Life-Threatening)  
+              - Charlie (Potentially Life-Threatening)
+              - Bravo (Potentially Unstable)
+              - Alpha (Not Immediately Life-Threatening)
+              - Omega (No EMS Required)
+              
+              These are Priority Dispatch / MPDS priority levels.
+              National: No | Recommended
+              
+              911TL CANONICAL: dispatch.priority
+              
+              NOTE: When EMD not used, agencies may use numeric priorities (1-5, 1-3, etc.)
+              This is a major normalization gap in non-EMD agencies.
+            </xs:documentation>
+          </xs:annotation>
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="2204001"/> <!-- Echo -->
+              <xs:enumeration value="2204003"/> <!-- Delta -->
+              <xs:enumeration value="2204005"/> <!-- Charlie -->
+              <xs:enumeration value="2204007"/> <!-- Bravo -->
+              <xs:enumeration value="2204009"/> <!-- Alpha -->
+              <xs:enumeration value="2204011"/> <!-- Omega -->
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+
+        <xs:element name="eDispatch.05" minOccurs="0">
+          <!-- Dispatch Priority (CAD assigned) -->
+          <!-- Secondary priority field for CAD-assigned numeric priority -->
+        </xs:element>
+
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+</xs:schema>
