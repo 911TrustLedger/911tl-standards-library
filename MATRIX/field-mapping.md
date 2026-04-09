@@ -67,16 +67,20 @@ This matrix maps semantic data domains across all relevant public safety standar
 
 ## Domain 4: Disposition / Outcome
 
-| Data Element | NENA EIDO | CAD (vendor) | EDXL-SitRep | FHIR R4 | 911TL Canonical |
+| Data Element | NENA EIDO | CAD (vendor) | NEMSIS | FHIR R4 | 911TL Canonical |
 |---|---|---|---|---|---|
-| Disposition code | ⚠️ registry lists common codes, not enforced | ⚠️ every vendor/agency different | ⚠️ | ✅ Encounter.disposition (SNOMED) | `disposition.code` |
+| Disposition code | ⚠️ registry lists common codes, not enforced | ⚠️ every vendor/agency different | ✅ eDisposition.27-31 (structured, standardized in v3.5) | ✅ Encounter.disposition (SNOMED) | `disposition.code` |
 | Disposition text | ✅ | ✅ | ✅ | ✅ | `disposition.description` |
-| Disposition timestamp | ✅ | ✅ | ✅ | ✅ | `disposition.timestamp` |
-| Units on scene | ✅ DispatchData | ✅ | ❌ | ❌ | `disposition.units_on_scene` |
-| Patient transported | ❌ | ⚠️ | ❌ | ✅ | `disposition.patient_transported` |
-| Transport destination | ❌ | ⚠️ | ❌ | ✅ Encounter.hospitalization | `disposition.transport_destination` |
+| Disposition timestamp | ✅ | ✅ | ✅ eTimes series | ✅ | `disposition.timestamp` |
+| Units on scene | ✅ DispatchData | ✅ | ✅ eScene.06 | ❌ | `disposition.units_on_scene` |
+| Patient transported | ❌ | ⚠️ | ✅ eDisposition.30 | ✅ | `disposition.patient_transported` |
+| Transport destination | ❌ | ⚠️ | ✅ eDisposition.05 | ✅ Encounter.hospitalization | `disposition.transport_destination` |
+| Patient evaluation/care | ❌ | ⚠️ | ✅ eDisposition.28 | ⚠️ | `disposition.patient_care` |
+| Refusal reason | ❌ | ⚠️ | ✅ eDisposition.31 | ❌ | `disposition.refusal_reason` |
 
-**Normalization gaps:** THIS IS THE CORE PROBLEM. Disposition codes are the single largest normalization challenge. Thousands of agency-specific codes that mean the same things. Examples of codes that all mean "Gone on Arrival": GOA, GONEPRIOR, GNA, GONARRIVAL, 10-90, CANCEL-GOA, UTL, UNFOUNDED-GOA.
+**Normalization gaps:** CAD disposition codes remain the core problem — NEMSIS has actually SOLVED this for EMS. The v3.5.0 standard restructured disposition into 4 clean structured elements using standardized value sets. The gap is: CAD systems (police/fire/general) have no equivalent standardization. NEMSIS shows what the 911TL canonical schema should look like — it's the template.
+
+**Key insight:** NEMSIS disposition codes + FHIR Encounter.disposition (SNOMED) = the canonical target. Map all CAD codes to this.
 
 ---
 
@@ -128,17 +132,38 @@ This matrix maps semantic data domains across all relevant public safety standar
 
 ---
 
-## Summary: Normalization Problem Size
+## Domain 8: Incident Timeline (NEMSIS-Derived)
 
-| Domain | Fields to Normalize | Complexity | Priority |
-|---|---|---|---|
-| Disposition / Outcome | ~15 fields, thousands of code values | 🔴 Critical | 1 |
-| Incident Type | ~5 fields, thousands of type codes | 🔴 Critical | 2 |
-| Resource / Unit Status | ~10 fields, hundreds of status codes | 🔴 Critical | 3 |
-| Call / Caller | ~10 fields, relatively contained | 🟡 Medium | 4 |
-| Location | ~8 fields, mostly standardized | 🟢 Lower | 5 |
-| Patient / Person | ~15 fields, defer largely to FHIR | 🟡 Medium | 6 |
-| Agency / Jurisdiction | ~5 fields, relatively contained | 🟢 Lower | 7 |
+NEMSIS defines the most complete standardized timeline for an emergency event. This should be the template for 911TL's canonical time domain.
+
+| Time Element | NEMSIS | NENA EIDO | CAD (vendor) | 911TL Canonical |
+|---|---|---|---|---|
+| PSAP Call Received | ✅ eTimes.01 | ✅ | ✅ | `timeline.psap_call` |
+| Unit Notified/Dispatched | ✅ eTimes.03 | ✅ | ✅ | `timeline.dispatched` |
+| En Route | ✅ eTimes.04 | ✅ | ✅ | `timeline.enroute` |
+| Arrived at Scene | ✅ eTimes.05 | ✅ | ✅ | `timeline.onscene` |
+| Arrived at Patient | ✅ eTimes.07 | ❌ | ⚠️ | `timeline.patient_contact` |
+| Left Scene | ✅ eTimes.09 | ✅ | ✅ | `timeline.left_scene` |
+| Arrived at Destination | ✅ eTimes.11 | ❌ | ⚠️ | `timeline.at_destination` |
+| Transfer of Care | ✅ eTimes.12 | ❌ | ❌ | `timeline.transfer_of_care` |
+| Unit Back in Service | ✅ eTimes.13 | ✅ | ✅ | `timeline.back_in_service` |
+
+**Note:** The timestamp chain PSAP call → dispatch → en route → on scene → patient contact → left scene → destination → transfer → back in service is the foundational audit trail 911TL needs to cryptographically seal.
+
+---
+
+## Summary: Normalization Problem Size (Updated)
+
+| Domain | Fields to Normalize | Complexity | Priority | Key Insight |
+|---|---|---|---|---|
+| Disposition / Outcome | ~15 fields, thousands of CAD codes | 🔴 Critical | 1 | NEMSIS v3.5 solved this for EMS — use as template |
+| Incident Type | ~5 fields, thousands of type codes | 🔴 Critical | 2 | NEMSIS eSituation uses SNOMED — target for all |
+| Resource / Unit Status | ~10 fields, hundreds of status codes | 🔴 Critical | 3 | Ten-codes vs plain language vs vendor codes |
+| Timeline / Timestamps | ~10 timestamps | 🟢 Lower | 4 | NEMSIS eTimes is the template — well standardized |
+| Call / Caller | ~10 fields, relatively contained | 🟡 Medium | 5 | NENA i3 is the authority |
+| Patient / Person | ~15 fields, defer largely to NEMSIS/FHIR | 🟡 Medium | 6 | NEMSIS + FHIR R4 together cover this well |
+| Location | ~8 fields, mostly standardized | 🟢 Lower | 7 | PIDF-LO + FHIR Location resource |
+| Agency / Jurisdiction | ~5 fields, relatively contained | 🟢 Lower | 8 | Agency identifier approach is consistent |
 
 ## Next Steps
 
