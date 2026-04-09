@@ -1,0 +1,21 @@
+{
+  "@context": {
+    "nc": "http://release.niem.gov/niem/niem-core/4.0/#",
+    "censusBlockId": "nc:LocaleCensusBlockID",
+    "censusTractId": "nc:LocaleCensusTractID",
+    "communityName": "nc:LocaleCommunityName",
+    "description": "nc:LocaleDescriptionText",
+    "districtName": "nc:LocaleDistrictName",
+    "emergencyServicesName": "nc:LocaleEmergencyServicesName",
+    "fireJurisdictionId": "nc:LocaleFireJurisdictionID",
+    "judicialDistrictName": "nc:LocaleJudicialDistrictName",
+    "neighborhoodName": "nc:LocaleNeighborhoodName",
+    "policeBeat": "nc:LocalePoliceBeatText",
+    "policeGrid": "nc:LocalePoliceGridText",
+    "policeJurisdictionId": "nc:LocalePoliceJurisdictionID",
+    "regionName": "nc:LocaleRegionName",
+    "subdivisionName": "nc:LocaleSubdivisionName",
+    "zoneName": "nc:LocaleZoneName",
+    "emergencyServicesJurisdictionId": "nc:LocaleEmergencyServicesJurisdictionID"
+  }
+}

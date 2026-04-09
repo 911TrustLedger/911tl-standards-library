@@ -1,0 +1,8 @@
+{
+  "@context": {
+    "nc": "http://release.niem.gov/niem/niem-core/4.0/#",
+    "telephoneCountryCodeId": "nc:TelephoneCountryCodeID",
+    "telephoneNumberId": "nc:TelephoneNumberID",
+    "telephoneSuffixId": "nc:TelephoneSuffixID"
+  }
+}

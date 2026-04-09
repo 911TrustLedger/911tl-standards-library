@@ -1,0 +1,11 @@
+{
+  "@context": {
+    "biom": "http://release.niem.gov/niem/domains/biometrics/4.1/#",
+    "featureLabelId": "biom:FeatureLabelID",
+    "categoryCode": "biom:MinutiaeFeatureCorrespondenceCategoryCode",
+    "minutiaeFeatureCategoryCode": "biom:MinutiaeFeatureCategoryCode",
+    "correspondingSubfieldId": "biom:CorrespondingSubfieldID",
+    "imageFeatureVertex": "biom:ImageFeatureVertex",
+    "minutiaeComment": "biom:MinutiaeCommentText"
+  }
+}

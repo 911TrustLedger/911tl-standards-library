@@ -1,0 +1,13 @@
+{
+  "@context": {
+    "biom": "http://release.niem.gov/niem/domains/biometrics/4.1/#",
+    "dnaMitoControlRegion1": "biom:DNAMitoControlRegion1Text",
+    "dnaMitoControlRegion2": "biom:DNAMitoControlRegion2Text",
+    "dnaMitoBaseStartNumeric": "biom:DNAMitoBaseStartNumeric",
+    "dnaMitoBaseEndNumeric": "biom:DNAMitoBaseEndNumeric",
+    "dnaMitoBaseAdenineQuantity": "biom:DNAMitoBaseAdenineQuantity",
+    "dnaMitoBaseGuanineQuantity": "biom:DNAMitoBaseGuanineQuantity",
+    "dnaMitoBaseCytosineQuantity": "biom:DNAMitoBaseCytosineQuantity",
+    "dnaMitoBaseThymineQuantity": "biom:DNAMitoBaseThymineQuantity"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "@context": {
+    "m": "http://release.niem.gov/niem/domains/maritime/4.1/#",
+    "cotpZoneRegionCode": "m:COTPZoneRegionCode",
+    "cotpZoneRegion": "m:COTPZoneRegionText",
+    "cotpZoneContactInformation": "m:COTPZoneContactInformation",
+    "cotpZoneGoverningEntity": "m:COTPZoneGoverningEntity"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "@context": {
+    "biom": "http://release.niem.gov/niem/domains/biometrics/4.1/#",
+    "coreId": "biom:CoreID",
+    "deltaId": "biom:DeltaID",
+    "ridgeCountMinimumValue": "biom:RidgeCountMinimumValue",
+    "ridgeCountMaximumValue": "biom:RidgeCountMaximumValue"
+  }
+}

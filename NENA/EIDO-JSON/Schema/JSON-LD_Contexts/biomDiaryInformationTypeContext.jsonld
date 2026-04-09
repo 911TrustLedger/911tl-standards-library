@@ -1,0 +1,10 @@
+{
+  "@context": {
+    "biom": "http://release.niem.gov/niem/domains/biometrics/4.1/#",
+    "segmentId": "biom:SegmentID",
+    "trackChannelList": "biom:TrackChannelList",
+    "relativeStartTimeInMsValue": "biom:RelativeStartTimeInMSValue",
+    "relativeEndTimeInMsValue": "biom:RelativeEndTimeInMSValue",
+    "diaryComment": "biom:DiaryCommentText"
+  }
+}

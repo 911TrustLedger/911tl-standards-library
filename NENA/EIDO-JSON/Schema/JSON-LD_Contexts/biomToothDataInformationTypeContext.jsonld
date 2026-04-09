@@ -1,0 +1,13 @@
+{
+  "@context": {
+    "biom": "http://release.niem.gov/niem/domains/biometrics/4.1/#",
+    "toothDataRecordingDate": "biom:ToothDataRecordingDate",
+    "toothDataRecordingDateEstimateRangeDuration": "biom:ToothDataRecordingDateEstimateRangeDuration",
+    "toothId": "biom:ToothID",
+    "originalSystemEncoding": "biom:OriginalSystemEncodingText",
+    "toothDataAdaReferenceCodeList": "biom:ToothDataADAReferenceCodeList",
+    "transmittedToothEncoding": "biom:TransmittedToothEncodingText",
+    "toothIdCertaintyCode": "biom:ToothIDCertaintyCode",
+    "toothDataAdditionalDescriptive": "biom:ToothDataAdditionalDescriptiveText"
+  }
+}

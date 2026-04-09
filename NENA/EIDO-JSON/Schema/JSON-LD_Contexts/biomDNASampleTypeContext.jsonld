@@ -1,0 +1,24 @@
+{
+  "@context": {
+    "biom": "http://release.niem.gov/niem/domains/biometrics/4.1/#",
+    "biometricCapture": "biom:BiometricCapture",
+    "dnaLaboratory": "biom:DNALaboratory",
+    "dnaAnalysisQuantityCode": "biom:DNAAnalysisQuantityCode",
+    "dnaDonor": "biom:DNADonor",
+    "dnaClaimedRelationshipCode": "biom:DNAClaimedRelationshipCode",
+    "dnaValidatedRelationshipCode": "biom:DNAValidatedRelationshipCode",
+    "dnaPedigree": "biom:DNAPedigree",
+    "origin": "biom:DNASampleOrigin",
+    "dnaTypingTechnologyCategoryCode": "biom:DNATypingTechnologyCategoryCode",
+    "collectionMethod": "biom:DNASampleCollectionMethodText",
+    "dnaProfileStorageDate": "biom:DNAProfileStorageDate",
+    "dnaProfile": "biom:DNAProfile",
+    "dnastrProfile": "biom:DNASTRProfile",
+    "dnaMitochondrialData": "biom:DNAMitochondrialData",
+    "dnaElectropherogram": "biom:DNAElectropherogram",
+    "dnaElectropherogramLadder": "biom:DNAElectropherogramLadder",
+    "dnaGenotypeDistributionCode": "biom:DNAGenotypeDistributionCode",
+    "dnaGenotypeAllelePair": "biom:DNAGenotypeAllelePair",
+    "dnaComment": "biom:DNACommentText"
+  }
+}
