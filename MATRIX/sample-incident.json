@@ -1,0 +1,155 @@
+{
+  "_comment": "SAMPLE 911TL CANONICAL INCIDENT RECORD",
+  "_description": "A motor vehicle accident with injuries, originally dispatched by Denver 911 (Motorola PremierOne CAD), transferred to Jefferson County for mutual aid. Shows normalization of vendor-specific codes to canonical values.",
+
+  "meta": {
+    "id": "urn:911tl:incident:a56e556d-871c-4b1c-a123-456789abcdef",
+    "version": 3,
+    "created_at": "2026-04-09T14:32:00.000-06:00",
+    "updated_at": "2026-04-09T15:14:22.000-06:00",
+    "source_agency": "psap.denver.co.us",
+    "source_system": {
+      "vendor": "Motorola Solutions",
+      "product": "PremierOne CAD",
+      "version": "4.6.1"
+    },
+    "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prior_hash": "abc123...",
+    "nena_incident_tracking_id": "urn:emergency:uid:incidentid:a56e556d871:psap.denver.co.us"
+  },
+
+  "incident": {
+    "local_id": "2026-04-09-004521",
+
+    "_normalization_note": "Source CAD used '10-50PI' — a ten-code meaning MVA with personal injury. Mapped to MVAINJY (MVA with injury) with 97% confidence.",
+    "type_canonical": "MVAINJY",
+    "type_internal_code": "10-50PI",
+    "type_internal_text": "Traffic Accident - Personal Injury",
+    "type_confidence": 0.97,
+
+    "_priority_note": "Source CAD used priority '1' (Motorola 1-5 scale). Mapped to P1.",
+    "priority_canonical": "P1",
+    "priority_internal": "1",
+
+    "status_canonical": "CLOSED",
+    "status_internal": "CLD",
+
+    "discipline": ["EMS", "LAW"],
+
+    "emd_card": "29-D-1",
+    "reported_complaint": "Two vehicle accident, airbags deployed, one patient unresponsive"
+  },
+
+  "location": {
+    "type": "CIVIC",
+    "civic": {
+      "number": "6th",
+      "street_pre_dir": "W",
+      "street_name": "6th",
+      "street_suffix": "Ave",
+      "city": "Denver",
+      "state": "CO",
+      "zip": "80204",
+      "county": "Denver"
+    },
+    "geo": {
+      "latitude": 39.7392,
+      "longitude": -104.9903,
+      "uncertainty_meters": 10,
+      "method": "ALI"
+    },
+    "cross_streets": ["Kalamath St"],
+    "beat": "312",
+    "jurisdiction": "psap.denver.co.us"
+  },
+
+  "caller": {
+    "ani": "7205551847",
+    "callback_number": "7205551847",
+    "name": "Sarah Mitchell",
+    "role": "WITNESS",
+    "call_type": "VOICE"
+  },
+
+  "timeline": {
+    "psap_call_received": "2026-04-09T14:32:00.000-06:00",
+    "call_answered": "2026-04-09T14:32:04.000-06:00",
+    "incident_created": "2026-04-09T14:32:41.000-06:00",
+    "first_unit_dispatched": "2026-04-09T14:33:10.000-06:00",
+    "first_unit_enroute": "2026-04-09T14:33:22.000-06:00",
+    "first_unit_on_scene": "2026-04-09T14:36:48.000-06:00",
+    "incident_controlled": "2026-04-09T14:55:00.000-06:00",
+    "last_unit_cleared": "2026-04-09T15:12:30.000-06:00",
+    "incident_closed": "2026-04-09T15:14:22.000-06:00"
+  },
+
+  "units": [
+    {
+      "unit_id": "M3",
+      "agency": "psap.denver.co.us",
+      "discipline": "EMS",
+      "unit_type_canonical": "ALS_AMBULANCE",
+      "unit_type_internal": "ALS",
+      "_status_note": "Source CAD used '10-97' (on scene). Mapped to ON_SCENE.",
+      "status_canonical": "RETURNING",
+      "status_internal": "10-8",
+      "dispatched_at": "2026-04-09T14:33:10.000-06:00",
+      "enroute_at": "2026-04-09T14:33:22.000-06:00",
+      "on_scene_at": "2026-04-09T14:36:48.000-06:00",
+      "cleared_at": "2026-04-09T15:12:30.000-06:00",
+      "eta_minutes": 4
+    },
+    {
+      "unit_id": "21",
+      "agency": "psap.denver.co.us",
+      "discipline": "LAW",
+      "unit_type_canonical": "PATROL_CAR",
+      "unit_type_internal": "P",
+      "status_canonical": "AVAILABLE",
+      "status_internal": "10-8",
+      "dispatched_at": "2026-04-09T14:33:10.000-06:00",
+      "enroute_at": "2026-04-09T14:33:45.000-06:00",
+      "on_scene_at": "2026-04-09T14:38:12.000-06:00",
+      "cleared_at": "2026-04-09T15:08:00.000-06:00"
+    }
+  ],
+
+  "disposition": {
+    "_normalization_note": "Source CAD disposition code was 'TRNS-ER' (transported to ER). Mapped to TRANSPORTED_TO_HOSPITAL with 99% confidence. Unit disposition PATIENT_CONTACT_MADE inferred from transport.",
+    "unit_disposition_canonical": "PATIENT_CONTACT_MADE",
+    "outcome_canonical": "TRANSPORTED_TO_HOSPITAL",
+    "disposition_code_internal": "TRNS-ER",
+    "disposition_text_internal": "Transported - Emergency Room",
+    "disposition_confidence": 0.99,
+    "closed_at": "2026-04-09T15:14:22.000-06:00",
+    "narrative": "P1 - unresponsive male approximately 35yrs, transported to Denver Health Level 1 Trauma. Police on scene for investigation. Second patient (P2) refused transport."
+  },
+
+  "transfers": [
+    {
+      "_note": "This is the CAD-to-CAD interop event. Denver 911 transferred mutual aid request to Jefferson County. Without 911TL, Jefferson County dispatcher would re-type the incident. With 911TL, they receive the normalized canonical record.",
+      "from_agency": "psap.denver.co.us",
+      "to_agency": "psap.jeffco.co.us",
+      "transferred_at": "2026-04-09T14:34:00.000-06:00",
+      "transfer_type": "MUTUAL_AID"
+    }
+  ],
+
+  "notes": [
+    {
+      "text": "Caller reports airbags deployed, 2 vehicles involved, one driver unconscious behind wheel. Second driver standing outside vehicle.",
+      "created_at": "2026-04-09T14:32:41.000-06:00",
+      "author_role": "DISPATCHER"
+    },
+    {
+      "text": "M3 on scene - one critical, one walking wounded. Requesting backup ALS.",
+      "created_at": "2026-04-09T14:37:10.000-06:00",
+      "author_role": "UNIT"
+    },
+    {
+      "text": "Critical patient transported Denver Health Trauma. Second patient refused transport, signed AMA.",
+      "created_at": "2026-04-09T14:58:00.000-06:00",
+      "author_role": "UNIT"
+    }
+  ]
+}

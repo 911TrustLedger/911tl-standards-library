@@ -1,0 +1,554 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schema.911trustledger.org/v0.1/incident",
+  "title": "911TL Canonical Incident Record",
+  "description": "The normalized incident record for CAD-to-CAD interoperability. Every field has a canonical meaning regardless of source system. Vendor-specific codes are preserved alongside canonical codes.",
+  "version": "0.1.0-draft",
+  "status": "DRAFT — for founding partner review",
+
+  "type": "object",
+  "required": ["meta", "incident", "location", "timeline"],
+
+  "properties": {
+
+    "meta": {
+      "title": "Record Metadata",
+      "description": "Provenance, versioning, and cryptographic integrity fields.",
+      "type": "object",
+      "required": ["id", "version", "created_at", "source_agency", "source_system"],
+      "properties": {
+        "id": {
+          "description": "Globally unique 911TL record identifier. Format: urn:911tl:incident:{uuid}",
+          "type": "string",
+          "pattern": "^urn:911tl:incident:[0-9a-f-]{36}$",
+          "examples": ["urn:911tl:incident:a56e556d-871c-4b1c-a123-456789abcdef"]
+        },
+        "version": {
+          "description": "Monotonically incrementing version number. Increments on every update.",
+          "type": "integer",
+          "minimum": 1
+        },
+        "created_at": {
+          "description": "ISO 8601 timestamp when this record was first created in 911TL.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "description": "ISO 8601 timestamp of last update.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "source_agency": {
+          "description": "FQDN-based agency identifier per NENA i3 convention.",
+          "type": "string",
+          "examples": ["psap.denver.co.us", "ems.allegheny.pa.us"]
+        },
+        "source_system": {
+          "description": "CAD system vendor and version that originated this record.",
+          "type": "object",
+          "properties": {
+            "vendor": { "type": "string", "examples": ["Motorola", "Tyler", "CentralSquare"] },
+            "product": { "type": "string", "examples": ["PremierOne", "New World", "CAD"] },
+            "version": { "type": "string" }
+          }
+        },
+        "hash": {
+          "description": "SHA-256 hash of the canonical record at time of sealing. Set by 911TL on write.",
+          "type": "string"
+        },
+        "prior_hash": {
+          "description": "Hash of the previous version — forms the cryptographic chain.",
+          "type": "string"
+        },
+        "nena_incident_tracking_id": {
+          "description": "NENA i3 globally unique Incident Tracking Identifier if available.",
+          "type": "string",
+          "examples": ["urn:emergency:uid:incidentid:a56e556d871:psap.denver.co.us"]
+        }
+      }
+    },
+
+    "incident": {
+      "title": "Incident Core",
+      "description": "What the incident is — type, priority, status, and local identifiers.",
+      "type": "object",
+      "required": ["local_id", "type_canonical", "priority_canonical", "status_canonical"],
+      "properties": {
+
+        "local_id": {
+          "description": "The incident/event number assigned by the originating CAD system. The primary join key back to the source record.",
+          "type": "string",
+          "examples": ["2026-04-09-001234", "INC2026001234"]
+        },
+
+        "type_canonical": {
+          "description": "Canonical incident type using the APCO/NENA incident category registry. This is the normalized value all systems agree on.",
+          "type": "string",
+          "enum": [
+            "911H", "911OPN", "ABDOM", "ABDUCTF", "ABDUCTNF", "ABUSE", "ACCIND",
+            "ADMIN", "AIR", "ALIEN", "ALLERGIC", "ALRBA", "ALRBOX", "ALRBS",
+            "ALRCO", "ALRCO2", "ALRDEFIB", "ALRF", "ALRGAS", "ALRHEAT", "ALRKPAD",
+            "ALRMED", "ALRNGAS", "ALRPANA", "ALRPANS", "ALRPROPN", "ALRPULL",
+            "ALRROBA", "ALRROBS", "ALRU", "ALRVEH", "ALRWTR", "ALS", "ANIMAL",
+            "ASSAULT", "ASSIST", "ATL", "BACK", "BARICADE", "BIO", "BITE",
+            "BLDCLPSE", "BLEEDING", "BLS", "BOMB", "BRGCLPSE", "BURGLARY", "BURN",
+            "CARDIAC", "CARJACK", "CHEMICAL", "CHESPAIN", "CHOKE", "CITASST",
+            "CIVDIS", "CIVIL", "CNTRFT", "CRIMPS", "CRIMTRAF", "CURFEW", "DEATH",
+            "DEATHNTF", "DIABETIC", "DISORD", "DISVEH", "DROWN", "DRUGPAR",
+            "DRUGS", "DUI", "DVA", "DVNA", "EDP", "ELEC", "ELECHZD", "ELUDING",
+            "ENTRAP", "ESCAPE", "EXPLOS", "EXPOSURE", "EXTORT", "EYE", "FAIRC",
+            "FALL", "FAPT", "FARSON", "FBRUSH", "FELEC", "FFUEL", "FIGHT",
+            "FIREWRKS", "FMARINE", "FORCENTR", "FOTHER", "FRAUD", "FREPORT",
+            "FSMOKE", "FSTRU", "FTRAILER", "FTRAIN", "FTRASH", "FTRUCK", "FUNK",
+            "FVEH", "GASLEAK", "HARR", "HAZMAT", "HEADACHE", "HEMRG", "HOMICIDE",
+            "HOSTAGE", "INDECENT", "INFO", "INTERNET", "INTOX", "INVEST",
+            "LARCENY", "LIQUOR", "MAJORINC", "MAYDAY", "MCI", "MISBOATR",
+            "MISCON", "MVA", "MVAHR", "MVAINJY", "MVAUNK", "NEGLECT", "NOISE",
+            "OD", "ODOR", "OPEN", "ORDERV", "PANDEMIC", "PARKING", "PERFND",
+            "PERMISS", "PERSUSP", "PERUNCON", "PERWANT", "PHANDLE", "PREG",
+            "PROPFND", "PROPLOST", "PROPSTLN", "PUBWKS", "PURSUIT", "RADIAT",
+            "RECKDRV", "REPO", "RESCUE", "RESIST", "RESP", "RESPARR", "ROBBERY",
+            "RUNAWAY", "SAR", "SEIZURE", "SEXOFFNS", "SHOOT", "SHOPLIFT", "SICK",
+            "SMOKING", "STABBING", "STDBY", "STROKE", "SUBJSTP", "SUICIDE",
+            "SUICTHR", "SUSP", "TERROR", "THAZ", "THREATS", "TOW", "TRAIN",
+            "TRAINDRL", "TRANSFER", "TRAUMA", "TRAUMAP", "TRESPASS", "TROUBLE",
+            "TRUANT", "TSTOP", "VANDAL", "VEHABND", "VEHASST", "VEHLOCK",
+            "VEHREC", "VEHSTLN", "VEHSUSP", "VICE", "WARRANT", "WATER", "WEAPON",
+            "WELFARE", "WILDLIFE", "WIRES", "XTRACATE"
+          ]
+        },
+
+        "type_internal_code": {
+          "description": "The source agency's own incident type/nature-of-call code. Preserved for audit trail.",
+          "type": "string",
+          "examples": ["10-50PI", "MVAINJY", "TRAFFIC-INJ", "MVA W/ INJURIES"]
+        },
+
+        "type_internal_text": {
+          "description": "Free text description of the incident type as entered in the source CAD.",
+          "type": "string",
+          "examples": ["Motor Vehicle Accident with Injuries", "MVA W INJURY"]
+        },
+
+        "type_confidence": {
+          "description": "Confidence score (0.0-1.0) of the canonical type mapping. Set by the 911TL normalization engine.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+
+        "priority_canonical": {
+          "description": "Normalized priority using a 5-level scale. Maps all agency-specific priority schemes to a common scale.",
+          "type": "string",
+          "enum": ["P1", "P2", "P3", "P4", "P5"],
+          "enumDescriptions": {
+            "P1": "Immediately life-threatening / highest urgency",
+            "P2": "Potentially life-threatening / urgent",
+            "P3": "Serious but not immediately life-threatening",
+            "P4": "Non-urgent / routine",
+            "P5": "Administrative / lowest priority"
+          }
+        },
+
+        "priority_internal": {
+          "description": "The source agency's priority value. Preserved verbatim.",
+          "type": "string",
+          "examples": ["1", "HOT", "ALPHA", "ECHO", "PRIORITY 1", "E"]
+        },
+
+        "status_canonical": {
+          "description": "Normalized incident lifecycle status.",
+          "type": "string",
+          "enum": [
+            "PENDING",
+            "DISPATCHED",
+            "UNITS_RESPONDING",
+            "UNITS_ON_SCENE",
+            "UNDER_CONTROL",
+            "CLOSED",
+            "CANCELLED",
+            "DUPLICATE"
+          ]
+        },
+
+        "status_internal": {
+          "description": "The source agency's incident status code. Preserved verbatim.",
+          "type": "string"
+        },
+
+        "discipline": {
+          "description": "Primary public safety discipline. Drives which agencies need to see this record.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["LAW", "FIRE", "EMS", "RESCUE", "HAZMAT", "OTHER"]
+          },
+          "examples": [["EMS"], ["LAW", "EMS"], ["FIRE", "HAZMAT"]]
+        },
+
+        "emd_card": {
+          "description": "Emergency Medical Dispatch card number if EMD protocols were used.",
+          "type": "string",
+          "examples": ["17-D-1", "33-C-3"]
+        },
+
+        "reported_complaint": {
+          "description": "Complaint as reported by caller or dispatch. Free text.",
+          "type": "string"
+        }
+      }
+    },
+
+    "location": {
+      "title": "Incident Location",
+      "description": "Where the incident occurred. Structured for both civic address and geospatial use.",
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+
+        "type": {
+          "description": "Primary location type.",
+          "type": "string",
+          "enum": ["CIVIC", "GEO", "INTERSECTION", "LANDMARK", "UNKNOWN"]
+        },
+
+        "civic": {
+          "description": "Structured civic/postal address.",
+          "type": "object",
+          "properties": {
+            "number": { "type": "string", "examples": ["1234"] },
+            "street_pre_dir": { "type": "string", "examples": ["N", "S", "E", "W"] },
+            "street_name": { "type": "string", "examples": ["Main"] },
+            "street_suffix": { "type": "string", "examples": ["St", "Ave", "Blvd"] },
+            "street_post_dir": { "type": "string" },
+            "unit_type": { "type": "string", "examples": ["Apt", "Suite", "Unit"] },
+            "unit_number": { "type": "string" },
+            "city": { "type": "string" },
+            "state": { "type": "string", "examples": ["CO", "PA"] },
+            "zip": { "type": "string" },
+            "county": { "type": "string" },
+            "country": { "type": "string", "default": "US" }
+          }
+        },
+
+        "geo": {
+          "description": "Geographic coordinates (WGS84).",
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+            "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
+            "altitude_meters": { "type": "number" },
+            "floor": { "type": "string" },
+            "uncertainty_meters": { "type": "number" },
+            "method": {
+              "type": "string",
+              "enum": ["GPS", "CELL_TOWER", "WIFI", "MANUAL", "ALI", "UNKNOWN"]
+            }
+          }
+        },
+
+        "cross_streets": {
+          "description": "Nearest cross streets if exact address unknown.",
+          "type": "array",
+          "items": { "type": "string" },
+          "maxItems": 2
+        },
+
+        "common_place_name": {
+          "description": "Common name for the location (e.g., 'Denver International Airport', 'Coors Field').",
+          "type": "string"
+        },
+
+        "location_description": {
+          "description": "Free text location description or additional detail.",
+          "type": "string"
+        },
+
+        "beat": {
+          "description": "Law enforcement beat, patrol zone, or dispatch sector.",
+          "type": "string"
+        },
+
+        "jurisdiction": {
+          "description": "Jurisdictional agency responsible for this location.",
+          "type": "string"
+        }
+      }
+    },
+
+    "caller": {
+      "title": "Caller / Reporting Party",
+      "description": "Information about the person or device that initiated the 911 call.",
+      "type": "object",
+      "properties": {
+        "ani": {
+          "description": "Automatic Number Identification — the calling number.",
+          "type": "string",
+          "examples": ["7205551234", "sip:7205551234@carrier.com"]
+        },
+        "callback_number": {
+          "description": "Best callback number if different from ANI.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Caller's name if obtained.",
+          "type": "string"
+        },
+        "role": {
+          "description": "Caller's relationship to the incident.",
+          "type": "string",
+          "enum": ["VICTIM", "WITNESS", "BYSTANDER", "INVOLVED_PARTY", "THIRD_PARTY", "AUTOMATIC_DEVICE", "UNKNOWN"]
+        },
+        "call_type": {
+          "description": "Modality of the originating call.",
+          "type": "string",
+          "enum": ["VOICE", "TEXT", "VIDEO", "TTY", "DEVICE", "TRANSFER"]
+        }
+      }
+    },
+
+    "timeline": {
+      "title": "Incident Timeline",
+      "description": "Standardized timestamp chain. PSAP call receipt is T=0. All other timestamps are relative to this anchor. This is the audit trail 911TL cryptographically seals.",
+      "type": "object",
+      "required": ["psap_call_received"],
+      "properties": {
+        "psap_call_received": {
+          "description": "T=0. When the call was received at the PSAP. Anchors the entire incident timeline. Maps to NEMSIS eTimes.01 and NENA i3 LogEvent callStart.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "call_answered": {
+          "description": "When a dispatcher answered the call.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "incident_created": {
+          "description": "When the CAD incident record was created.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "first_unit_dispatched": {
+          "description": "When the first unit was notified/dispatched.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "first_unit_enroute": {
+          "description": "When the first unit went en route.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "first_unit_on_scene": {
+          "description": "When the first unit arrived on scene.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "incident_controlled": {
+          "description": "When the incident was declared under control.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "last_unit_cleared": {
+          "description": "When the last unit cleared the scene.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "incident_closed": {
+          "description": "When the incident record was closed.",
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+
+    "units": {
+      "title": "Assigned Units",
+      "description": "Emergency resources assigned to this incident.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["unit_id", "status_canonical"],
+        "properties": {
+          "unit_id": {
+            "description": "The unit identifier as known to the dispatching agency.",
+            "type": "string",
+            "examples": ["E12", "M3", "21", "MEDIC-7"]
+          },
+          "agency": {
+            "description": "Agency this unit belongs to.",
+            "type": "string"
+          },
+          "discipline": {
+            "type": "string",
+            "enum": ["LAW", "FIRE", "EMS", "RESCUE", "HAZMAT", "OTHER"]
+          },
+          "unit_type_canonical": {
+            "description": "Normalized unit type.",
+            "type": "string",
+            "enum": [
+              "PATROL_CAR", "SUPERVISOR", "DETECTIVE",
+              "ENGINE", "LADDER", "BATTALION_CHIEF", "BRUSH",
+              "ALS_AMBULANCE", "BLS_AMBULANCE", "MEDIC_UNIT", "AIR_MEDICAL",
+              "RESCUE", "HAZMAT_UNIT", "WATER_RESCUE",
+              "OTHER"
+            ]
+          },
+          "unit_type_internal": {
+            "description": "Source agency's unit type code.",
+            "type": "string"
+          },
+          "status_canonical": {
+            "description": "Normalized unit status. Maps all ten-codes, plain language, and vendor codes to a common set.",
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "DISPATCHED",
+              "ENROUTE",
+              "ON_SCENE",
+              "TREATING",
+              "TRANSPORTING",
+              "AT_HOSPITAL",
+              "RETURNING",
+              "OUT_OF_SERVICE",
+              "CANCELLED",
+              "STAGED"
+            ]
+          },
+          "status_internal": {
+            "description": "Source agency's unit status code. Preserved verbatim. May be a ten-code, plain language, or vendor-specific.",
+            "type": "string",
+            "examples": ["10-76", "ENR", "ENROUTE", "E", "6"]
+          },
+          "dispatched_at": { "type": "string", "format": "date-time" },
+          "enroute_at": { "type": "string", "format": "date-time" },
+          "on_scene_at": { "type": "string", "format": "date-time" },
+          "cleared_at": { "type": "string", "format": "date-time" },
+          "eta_minutes": {
+            "description": "Estimated time of arrival in minutes at time of dispatch.",
+            "type": "number"
+          }
+        }
+      }
+    },
+
+    "disposition": {
+      "title": "Incident Disposition",
+      "description": "How the incident was resolved. The single hardest normalization problem — thousands of agency-specific codes mapped to a canonical structure.",
+      "type": "object",
+      "properties": {
+
+        "unit_disposition_canonical": {
+          "description": "Did units make patient/subject contact? Modeled after NEMSIS eDisposition.27.",
+          "type": "string",
+          "enum": [
+            "PATIENT_CONTACT_MADE",
+            "NO_PATIENT_CONTACT",
+            "CANCELLED_PRIOR_TO_ARRIVAL",
+            "CANCELLED_ON_SCENE",
+            "UNFOUNDED",
+            "GONE_ON_ARRIVAL"
+          ]
+        },
+
+        "outcome_canonical": {
+          "description": "Normalized outcome. The highest-level disposition bucket.",
+          "type": "string",
+          "enum": [
+            "RESOLVED_ON_SCENE",
+            "ARREST_MADE",
+            "REPORT_TAKEN",
+            "TRANSPORTED_TO_HOSPITAL",
+            "TRANSPORTED_TO_OTHER",
+            "REFUSED_TRANSPORT",
+            "TREATED_NO_TRANSPORT",
+            "NO_ACTION_REQUIRED",
+            "UNFOUNDED",
+            "GONE_ON_ARRIVAL",
+            "CANCELLED",
+            "DUPLICATE",
+            "REFERRED_TO_OTHER",
+            "OTHER"
+          ]
+        },
+
+        "disposition_code_internal": {
+          "description": "Source agency's disposition code. Preserved verbatim. This is what 911TL normalizes FROM.",
+          "type": "string",
+          "examples": ["GOA", "GONEPRIOR", "GNA", "GONARRIVAL", "10-90", "UTL", "CANCEL-GOA", "UNFOUNDED-GOA", "ARREST", "1A", "CIT", "RPT"]
+        },
+
+        "disposition_text_internal": {
+          "description": "Source agency's disposition description. Preserved verbatim.",
+          "type": "string"
+        },
+
+        "disposition_confidence": {
+          "description": "Confidence score (0.0-1.0) of the canonical disposition mapping.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+
+        "closed_at": {
+          "description": "When this disposition was recorded.",
+          "type": "string",
+          "format": "date-time"
+        },
+
+        "narrative": {
+          "description": "Free text disposition narrative or incident summary.",
+          "type": "string"
+        }
+      }
+    },
+
+    "transfers": {
+      "title": "Agency Transfers",
+      "description": "Record of when this incident was transferred between agencies or PSAPs. This is the CAD-to-CAD interop event — the primary use case for 911TL.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["from_agency", "to_agency", "transferred_at"],
+        "properties": {
+          "from_agency": { "type": "string" },
+          "to_agency": { "type": "string" },
+          "transferred_at": { "type": "string", "format": "date-time" },
+          "transfer_type": {
+            "type": "string",
+            "enum": ["CALL_TRANSFER", "MUTUAL_AID", "JURISDICTION_HANDOFF", "AUTOMATIC_AID", "OTHER"]
+          },
+          "nena_call_id": {
+            "description": "NENA Call Identifier if transfer was via i3 protocol.",
+            "type": "string"
+          }
+        }
+      }
+    },
+
+    "notes": {
+      "title": "Incident Notes",
+      "description": "Timestamped notes and comments appended during the incident lifecycle.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["text", "created_at"],
+        "properties": {
+          "text": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "author_id": { "type": "string" },
+          "author_role": {
+            "type": "string",
+            "enum": ["DISPATCHER", "SUPERVISOR", "UNIT", "SYSTEM", "TRANSFER"]
+          }
+        }
+      }
+    },
+
+    "extensions": {
+      "title": "Extension Fields",
+      "description": "Namespace for agency-specific or domain-specific extensions that don't fit the canonical schema. Preserved but not normalized.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}
